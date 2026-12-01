@@ -88,10 +88,9 @@ public class LaserDataPacket implements IMessage
         }
     }
     
-//Packet handler
+//Packet handler, on receive message
     public static class Handler implements IMessageHandler<LaserDataPacket, IMessage> 
     {
-//On receiving message
         @Override
         public IMessage onMessage(LaserDataPacket msg, MessageContext ctx) 
         {
@@ -100,11 +99,9 @@ public class LaserDataPacket implements IMessage
             (
 //Lambda
                 () -> {
-//Get client world
+//Get client world, entity from id, if valid set laser data
                     World worldIn = Minecraft.getMinecraft().world;
-//Get entity from numeric id
                     Entity entity = worldIn.getEntityByID(msg.entityId);
-//If entity valid
                     if (entity != null && entity instanceof EntityLivingBase) 
                     {
                         ((IMixinEntityLivingBase) entity).setLaserBeams(msg.laserList);

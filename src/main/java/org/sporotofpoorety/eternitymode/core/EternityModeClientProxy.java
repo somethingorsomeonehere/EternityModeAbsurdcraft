@@ -30,14 +30,20 @@ public class EternityModeClientProxy extends EternityModeCommonProxy {
     {
         RenderingRegistry.registerEntityRenderingHandler
         (
+/*
             EntityFlameShotBouncing.class,
-		        manager -> new RenderProjectileBase(manager, 0.7f, new ResourceLocation(Wizardry.MODID, "textures/entity/fireball.png"), false)
+		        manager -> new RenderProjectileBase(manager, new ResourceLocation(Wizardry.MODID, "textures/entity/fireball.png"), false)
+*/
+            EntityFlameShotBouncing.class, manager -> new RenderProjectileBase(manager, false)
         );
 
         RenderingRegistry.registerEntityRenderingHandler
         (
+/*
             EntityFlameShotHoming.class,
-		        manager -> new RenderProjectileBase(manager, 2.8f, new ResourceLocation(Wizardry.MODID, "textures/entity/fireball.png"), false)
+		        manager -> new RenderProjectileBase(manager, new ResourceLocation(Wizardry.MODID, "textures/entity/fireball.png"), false)
+*/
+            EntityFlameShotHoming.class, manager -> new RenderProjectileBase(manager, false)
         );
 /*
         RenderingRegistry.registerEntityRenderingHandler
@@ -48,26 +54,30 @@ public class EternityModeClientProxy extends EternityModeCommonProxy {
 
 		RenderingRegistry.registerEntityRenderingHandler
         (
+/*
             EntityFlameShotLinear.class,
-		        manager -> new RenderProjectileBase(manager, 1.4f, new ResourceLocation(Wizardry.MODID, "textures/entity/fireball.png"), false)
+		        manager -> new RenderProjectileBase(manager, new ResourceLocation(Wizardry.MODID, "textures/entity/fireball.png"), false)
+*/
+            EntityFlameShotLinear.class, manager -> new RenderProjectileBase(manager, false)
         );
 
 		RenderingRegistry.registerEntityRenderingHandler
         (
+/*
             EntityFlameShotLinearSplits.class,
-		        manager -> new RenderProjectileBase(manager, 2.8f, new ResourceLocation(Wizardry.MODID, "textures/entity/fireball.png"), false)
+		        manager -> new RenderProjectileBase(manager, new ResourceLocation(Wizardry.MODID, "textures/entity/fireball.png"), false)
+*/
+            EntityFlameShotLinearSplits.class, manager -> new RenderProjectileBase(manager, false)
         );
 
 	    RenderingRegistry.registerEntityRenderingHandler
         (
-            EntityThrownBlock.class, 
-            manager -> new RenderThrownBlock(manager)
+            EntityThrownBlock.class, manager -> new RenderThrownBlock(manager)
         );
 
 	    RenderingRegistry.registerEntityRenderingHandler
         (
-            EntityMeteorBlock.class, 
-            manager -> new RenderMeteorBlock(manager)
+            EntityMeteorBlock.class, manager -> new RenderMeteorBlock(manager)
         );
 
 	    RenderingRegistry.registerEntityRenderingHandler
@@ -80,38 +90,48 @@ public class EternityModeClientProxy extends EternityModeCommonProxy {
 
 		RenderingRegistry.registerEntityRenderingHandler
         (
+/*
             EntityDarkShotLinear.class,
-		        manager -> new RenderProjectileBase(manager, 1.4f, new ResourceLocation(Wizardry.MODID, "textures/entity/darkness_orb.png"), true)
+		        manager -> new RenderProjectileBase(manager, new ResourceLocation(Wizardry.MODID, "textures/entity/darkness_orb.png"), true)
+*/        
+            EntityDarkShotLinear.class, manager -> new RenderProjectileBase(manager, false)
         );
 
 		RenderingRegistry.registerEntityRenderingHandler
         (
+/*
             EntityDarkShotHoming.class,
-		        manager -> new RenderProjectileBase(manager, 1.4f, new ResourceLocation(Wizardry.MODID, "textures/entity/darkness_orb.png"), true)
+		        manager -> new RenderProjectileBase(manager, new ResourceLocation(Wizardry.MODID, "textures/entity/darkness_orb.png"), true)
+*/
+            EntityDarkShotHoming.class, manager -> new RenderProjectileBase(manager, false)
         );
 
 		RenderingRegistry.registerEntityRenderingHandler
         (
-            EntityWillowisp.class,
-		        manager -> new RenderWillowisp(manager)
+            EntityWillowisp.class, manager -> new RenderWillowisp(manager)
         );
 
 		RenderingRegistry.registerEntityRenderingHandler
         (
-            EntityLightningCustom.class,
-		        manager -> new RenderLightningCustom(manager)
+            EntityLightningCustom.class, manager -> new RenderLightningCustom(manager)
         );
 
 		RenderingRegistry.registerEntityRenderingHandler
         (
+/*
             EntityGreenShotHoming.class,
-		        manager -> new RenderProjectileBase(manager, 1.4f, new ResourceLocation(Wizardry.MODID, "textures/entity/force_orb.png"), true)
+		        manager -> new RenderProjectileBase(manager, new ResourceLocation(Wizardry.MODID, "textures/entity/force_orb.png"), true)
+*/
+            EntityGreenShotHoming.class, manager -> new RenderProjectileBase(manager, false)
         );
 
 		RenderingRegistry.registerEntityRenderingHandler
         (
+/*
             EntityDarkShotWavy.class,
-		        manager -> new RenderProjectileBase(manager, 2.8f, new ResourceLocation(Wizardry.MODID, "textures/entity/darkness_orb.png"), true)
+		        manager -> new RenderProjectileBase(manager, new ResourceLocation(Wizardry.MODID, "textures/entity/darkness_orb.png"), true)
+*/
+            EntityDarkShotWavy.class, manager -> new RenderProjectileBase(manager, false)
         );
 
     }

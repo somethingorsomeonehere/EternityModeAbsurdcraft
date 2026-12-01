@@ -14,76 +14,74 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
 
+import org.sporotofpoorety.eternitymode.entity.projectile.EntityProjectileRaytrace;
 
 
-//@SideOnly(Side.CLIENT)
-public class RenderProjectileBase<T extends Entity> extends Render<T> {
 
-	private float scale;
-	private boolean blend = false;
 
-	private final ResourceLocation texture;
+public class RenderProjectileBase extends Render<EntityProjectileRaytrace>
+{
 
-	public RenderProjectileBase(RenderManager renderManager, float scale, ResourceLocation texture, boolean doBlending){
-		super(renderManager);
-		this.scale = scale;
-		this.texture = texture;
-		this.blend = doBlending;
-	}
+    private boolean blend = false;
+    private float padding = 0.0F; 
 
-	@Override
-	public void doRender(T entity, double par2, double par4, double par6, float par8, float par9){
 
-		GlStateManager.pushMatrix();
-		this.bindTexture(texture);
-		GlStateManager.translate((float)par2, (float)par4, (float)par6);
-		GlStateManager.enableRescaleNormal();
-		if(blend){
-			GlStateManager.enableBlend();
-			GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-		}
-		GlStateManager.disableLighting();
-		OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240f, 240f);
+    public RenderProjectileBase(RenderManager renderManager, boolean doBlending) 
+    {
+        super(renderManager);
+        this.blend = doBlending;
+    }
 
-		float f2 = this.scale;
-		GlStateManager.scale(f2 / 1.0F, f2 / 1.0F, f2 / 1.0F);
+    public RenderProjectileBase(RenderManager renderManager, boolean doBlending, float padding) 
+    {
+        this(renderManager, doBlending);
+        this.padding = padding;
+    }
 
-		Tessellator tessellator = Tessellator.getInstance();
-		BufferBuilder buffer = tessellator.getBuffer();
+    @Override
+    public void doRender(EntityProjectileRaytrace entity, double renderX, double renderY, double renderZ,
+    float entityYaw, float partialTicks) 
+    {
+        float halfWidth = (entity.width / 2.0F) + padding;
+        float fullHeight = entity.height + (padding * 2.0F);
 
-		float f3 = 0.0f;
-		float f4 = 1.0f;
-		float f5 = 0.0f;
-		float f6 = 1.0f;
-		float f7 = 1.0F;
-		float f8 = 0.5F;
-		float f9 = 0.25F;
+        GlStateManager.pushMatrix();
+        this.bindEntityTexture(entity);
+        GlStateManager.translate((float)renderX, (float)renderY, (float)renderZ);
+        GlStateManager.enableRescaleNormal();
+        if(blend) 
+        {
+            GlStateManager.enableBlend();
+            GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        }
+        GlStateManager.disableLighting();
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240f, 240f);
 
-		// This counteracts the reverse rotation behaviour when in front f5 view.
-		// Fun fact: this is a bug with vanilla too! Look at a snowball in front f5 view, for example.
-		float yaw = Minecraft.getMinecraft().gameSettings.thirdPersonView == 2 ? this.renderManager.playerViewX
-				: -this.renderManager.playerViewX;
-		GlStateManager.rotate(180.0F - this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
-		GlStateManager.rotate(yaw, 1.0F, 0.0F, 0.0F);
+//Counteracts reverse rotation in front-facing (F5) view vanilla has this bug too (snowballs)
+        float pitch = Minecraft.getMinecraft().gameSettings.thirdPersonView == 2
+                ? this.renderManager.playerViewX : -this.renderManager.playerViewX;
+        GlStateManager.rotate(180.0F - this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(pitch, 1.0F, 0.0F, 0.0F);
 
-		buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-		// buffer.normal(0.0F, 1.0F, 0.0F);
-		buffer.pos((double)(0.0F - f8), (double)(0.0F - f9), 0.0D).tex((double)f3, (double)f6).endVertex();
-		buffer.pos((double)(f7 - f8), (double)(0.0F - f9), 0.0D).tex((double)f4, (double)f6).endVertex();
-		buffer.pos((double)(f7 - f8), (double)(1.0F - f9), 0.0D).tex((double)f4, (double)f5).endVertex();
-		buffer.pos((double)(0.0F - f8), (double)(1.0F - f9), 0.0D).tex((double)f3, (double)f5).endVertex();
-		tessellator.draw();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder buffer = tessellator.getBuffer();
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
 
-		GlStateManager.disableRescaleNormal();
-		if(blend){
-			GlStateManager.disableBlend();
-		}
-		GlStateManager.enableLighting();
-		GlStateManager.popMatrix();
-	}
+        buffer.pos(-halfWidth, 0.0D,       0.0D).tex(0.0D, 1.0D).endVertex();
+        buffer.pos( halfWidth, 0.0D,       0.0D).tex(1.0D, 1.0D).endVertex();
+        buffer.pos( halfWidth, fullHeight, 0.0D).tex(1.0D, 0.0D).endVertex();
+        buffer.pos(-halfWidth, fullHeight, 0.0D).tex(0.0D, 0.0D).endVertex();
+        tessellator.draw();
 
-	@Override
-	protected ResourceLocation getEntityTexture(T par1Entity){
-		return texture;
-	}
+        GlStateManager.disableRescaleNormal();
+        if (blend) { GlStateManager.disableBlend(); }
+        GlStateManager.enableLighting();
+        GlStateManager.popMatrix();
+    }
+
+    @Override
+    protected ResourceLocation getEntityTexture(EntityProjectileRaytrace entity) 
+    {
+        return entity.texturePath;
+    }
 }

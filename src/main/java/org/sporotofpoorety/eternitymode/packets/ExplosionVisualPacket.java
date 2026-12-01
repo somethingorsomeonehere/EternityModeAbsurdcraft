@@ -53,10 +53,9 @@ public class ExplosionVisualPacket implements IMessage
     }
     
 
-//Packet handler
+//Packet handler, on receive message
     public static class Handler implements IMessageHandler<ExplosionVisualPacket, IMessage> 
     {
-//On receiving message
         @Override
         public IMessage onMessage(ExplosionVisualPacket msg, MessageContext ctx) 
         {

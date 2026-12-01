@@ -10,8 +10,12 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.network.datasync.DataParameter;
+import net.minecraft.network.datasync.DataSerializers;
+import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumParticleTypes;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.*;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
@@ -26,6 +30,7 @@ import org.sporotofpoorety.eternitymode.util.RotationUtil;
 
 public class EntityProjectileRaytrace extends EntityWithOwner
 {
+    public ResourceLocation texturePath;
 
     public boolean firstBeenShot;
 
@@ -60,7 +65,6 @@ public class EntityProjectileRaytrace extends EntityWithOwner
     boolean stopsAtEntity, boolean stopsAtBlock, float damageVal)
     {
         super(worldIn, x, y, z, owner);
-
         this.setNoGravity(true);
 
         this.lifetimeMax = lifetimeMax;
@@ -71,19 +75,21 @@ public class EntityProjectileRaytrace extends EntityWithOwner
         this.speedZ = speedZ;
         this.accelerationRate = accelerationRate;
         this.accelerationTracker = accelerationRate;
-        this.gravitySpeed = gravitySpeed;
 
         this.stopsAtEntity = stopsAtEntity;
         this.stopsAtBlock = stopsAtBlock;
         this.damageVal = damageVal;
     }
 
-
     protected void entityInit()
     {
 
     }
 
+    public void setTexturePath(String texturePath) 
+    { 
+        this.texturePath = new ResourceLocation(texturePath);
+    }
 
     @Override
     protected void writeEntityToNBT(NBTTagCompound compound)
@@ -168,9 +174,6 @@ public class EntityProjectileRaytrace extends EntityWithOwner
         Vec3d vecEnd = new Vec3d(this.posX, this.posY, this.posZ);
         Vec3d tickMv = this.getTickMv();
 
-//Sweep for entities roughly in trajectory
-        List<Entity> entitySweep = this.world.getEntitiesWithinAABBExcludingEntity(this, this.getEntityBoundingBox().expand(tickMv.x, tickMv.y, tickMv.z).grow(0.5D));
-
 //Check for then perform any collision
         RayTraceResult collisionResult = this.detectBlockCollision(vecStart, vecEnd);
         collisionResult = this.detectEntityCollision(collisionResult, vecStart, vecEnd);
@@ -208,9 +211,8 @@ public class EntityProjectileRaytrace extends EntityWithOwner
     }
     public RayTraceResult detectEntityCollision(RayTraceResult collisionResult, Vec3d vecStart, Vec3d vecEnd, Vec3d mvVec)
     {
-//Tick's movement and sweep
-        List<Entity> entitySweep = this.world.getEntitiesWithinAABBExcludingEntity(this, 
-            this.getEntityBoundingBox().expand(mvVec.x, mvVec.y, mvVec.z).grow(0.5d * this.width + 0.5d, 0.5d * this.height + 0.5d, 0.5d * this.width + 0.5d));
+//Sweep for entities roughly in trajectory
+        List<Entity> entitySweep = this.world.getEntitiesWithinAABBExcludingEntity(this, this.getEntityBoundingBox().expand(-mvVec.x, -mvVec.y, -mvVec.z).grow(0.5D));
 //Closest entity and its distance
         Entity closestHitEntity = null;
         double closestHitDistSq = 0.0D;
@@ -226,7 +228,7 @@ public class EntityProjectileRaytrace extends EntityWithOwner
             }
 
 //Check if entity is in expected trajectory
-            AxisAlignedBB adjustedBB = candidateEntity.getEntityBoundingBox().grow(0.5d * this.width + 0.25d, 0.5d * this.height + 0.5d, 0.25d * this.width + 0.25d);
+            AxisAlignedBB adjustedBB = candidateEntity.getEntityBoundingBox().grow(0.5d * this.width + 0.25d, 0.5d * this.height + 0.25d, 0.5d * this.width + 0.25d);
             RayTraceResult entityHitResult = adjustedBB.calculateIntercept(vecStart, vecEnd);
 
 //Check if it's closest entity
