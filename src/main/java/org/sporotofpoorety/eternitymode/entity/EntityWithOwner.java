@@ -46,8 +46,7 @@ public abstract class EntityWithOwner extends Entity
     public double accelerationRate = 1.0D;
     public double accelerationTracker = 1.0D;
 
-    public boolean anchorUse;
-    public Vec3d anchor;
+    public double offsetX, offsetY, offsetZ;
 
     public boolean rotMoves;
     public RotateAt rotAt;
@@ -99,13 +98,9 @@ public abstract class EntityWithOwner extends Entity
         compound.setDouble("AccelerationRate", this.accelerationRate);
         compound.setDouble("AccelerationTracker", this.accelerationTracker);
 
-        compound.setBoolean("AnchorUse", this.anchorUse);
-        if(anchor != null)
-        {
-            compound.setDouble("AnchorX", anchor.x);
-            compound.setDouble("AnchorY", anchor.y);
-            compound.setDouble("AnchorZ", anchor.z);
-        }
+        compound.setDouble("OffsetX", offsetX);
+        compound.setDouble("OffsetY", offsetY);
+        compound.setDouble("OffsetZ", offsetZ);
 
         compound.setBoolean("RotMoves", this.rotMoves);
         RotateAt.writeToNBT(compound, this.rotAt);
@@ -134,10 +129,11 @@ public abstract class EntityWithOwner extends Entity
         if (compound.hasKey("AccelerationRate")) { this.accelerationRate = compound.getDouble("AccelerationRate"); }
         if (compound.hasKey("AccelerationTracker")) { this.accelerationTracker = compound.getDouble("AccelerationTracker"); }
 
-        if (compound.hasKey("AnchorUse")) { this.anchorUse = compound.getBoolean("AnchorUse"); }
-        if (compound.hasKey("AnchorX")) 
+        if (compound.hasKey("OffsetX")) 
         { 
-            anchor = new Vec3d(compound.getDouble("AnchorX"), compound.getDouble("AnchorY"), compound.getDouble("AnchorZ")); 
+            this.offsetX = compound.getDouble("OffsetX"); 
+            this.offsetY = compound.getDouble("OffsetY"); 
+            this.offsetZ = compound.getDouble("OffsetZ"); 
         }
 
         if (compound.hasKey("RotMoves")) { this.rotMoves = compound.getBoolean("RotMoves"); }
@@ -201,20 +197,37 @@ public abstract class EntityWithOwner extends Entity
         }    
     }
 
-    public void resetAnchor()
+
+    public Vec3d planDisplace()
     {
-        this.anchor = new Vec3d(this.posX, this.posY, this.posZ);
+        return Vec3d.ZERO;
     }
 
-    public void moveAdjust(double x, double y, double z)
+    public void resetAnchor()
     {
-        this.move(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
-        if(this.anchorUse) { anchor = anchor.add(x, y, z); }
+        offsetX = 0.0D;
+        offsetY = 0.0D; 
+        offsetZ = 0.0D;
+    }
+
+    public Vec3d deriveAnchor()
+    {
+        return new Vec3d(posX - offsetX, posY - offsetY, posZ - offsetZ);
+    }
+
+
+    public void move(double x, double y, double z)
+    {
+        this.move(MoverType.SELF, x, y, z);
+    }
+    public void moveTo(double x, double y, double z)
+    {
+        this.move(x - posX, y - posY, z - posZ);
     }
 
     public void performBasicMovement()
     {
-        this.moveAdjust(this.motionX, this.motionY, this.motionZ);
+        this.move(MoverType.SELF, this.motionX * this.accelerationTracker, this.motionY * this.accelerationTracker, this.motionZ * this.accelerationTracker);
 
         this.accelerationApply();
 
@@ -224,22 +237,30 @@ public abstract class EntityWithOwner extends Entity
         }
     }
 
-    public void performOffsets()
+    public Vec3d calcBasicMovement()
     {
+        double movedX = this.motionX * this.accelerationTracker, movedY = this.motionY * (this.acceleratesVertically ? this.accelerationTracker : 1.0D), movedZ = this.motionZ * this.accelerationTracker;
 
+        this.accelerationApply();
+
+        if (!this.hasNoGravity())
+        {
+            this.motionY -= this.gravitySpeed;
+        }
+
+        return new Vec3d(movedX, movedY, movedZ);
     }
 
     public void accelerationApply()
     {
-        this.motionX *= this.accelerationRate;
-        if(this.acceleratesVertically) { this.motionY *= this.accelerationRate; }
-        this.motionZ *= this.accelerationRate;
-
-
 //Increase acceleration tracker
         this.accelerationTracker *= this.accelerationRate;
     }
 
+    public Vec3d getTickMv()
+    {
+        return new Vec3d(this.posX - this.lastTickPosX, this.posY - this.lastTickPosY, this.posZ - this.lastTickPosZ);
+    }
 
 
     public void transCheck()
@@ -276,11 +297,6 @@ public abstract class EntityWithOwner extends Entity
     public void onTrueSetDead()
     {
 
-    }
-
-    public Vec3d getTickMv()
-    {
-        return new Vec3d(this.posX - this.lastTickPosX, this.posY - this.lastTickPosY, this.posZ - this.lastTickPosZ);
     }
 
 

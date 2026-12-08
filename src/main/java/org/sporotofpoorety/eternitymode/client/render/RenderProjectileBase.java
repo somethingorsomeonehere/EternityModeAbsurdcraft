@@ -82,6 +82,6 @@ public class RenderProjectileBase extends Render<EntityProjectileRaytrace>
     @Override
     protected ResourceLocation getEntityTexture(EntityProjectileRaytrace entity) 
     {
-        return entity.texturePath;
+        return entity.getClientTexture();
     }
 }

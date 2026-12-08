@@ -101,33 +101,6 @@ public class EntityDemonScythe extends EntityWithOwner
         }
 
 
-/*
-        if(this.owner != null)
-        {
-            List<Entity> nearEntities = this.world.getEntitiesWithinAABBExcludingEntity(this.owner, this.getEntityBoundingBox().grow(0.75D, 2.25D, 0.75D));
-
-            if(this.owner instanceof EntityPlayer)
-            {
-                for(Entity nearEntity : nearEntities)
-                {
-                    if((nearEntity instanceof EntityMob && !((IMixinEntityMob) nearEntity).isTamed()) 
-                    || (nearEntity instanceof IMob && !(nearEntity instanceof EntityMob)))
-                    {
-			            nearEntity.attackEntityFrom(DamageSource.causePlayerDamage((EntityPlayer) this.owner), this.damageVal);
-
-//Fling away
-                        double entityDist = Math.sqrt
-                        (Math.pow(nearEntity.posX - this.posX, 2) + Math.pow(nearEntity.posY - this.posY, 2) + Math.pow(nearEntity.posZ - this.posZ, 2));
-
-                        nearEntity.motionX += (nearEntity.posX - this.posX) / entityDist;
-                        nearEntity.motionY += (nearEntity.posY - this.posY) / entityDist;
-                        nearEntity.motionZ += (nearEntity.posZ - this.posZ) / entityDist;
-                    }
-                }
-            }
-        }
-*/
-
         List<EntityLivingBase> targets = DamageUtil.nearTargets(this.world, this.owner, this.getEntityBoundingBox().grow(0.75D, 2.25D, 0.75D));
 
 

@@ -1,6 +1,7 @@
 package org.sporotofpoorety.eternitymode.util;
 
 
+import net.minecraft.entity.MoverType;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.math.Vec3d;
 
@@ -60,7 +61,7 @@ public class SinWave
         this.sinInc();
         double currStep = (valAt - valPrev) * this.scale;
         
-        entity.moveAdjust(currStep * this.sinWvAxis.x, currStep * this.sinWvAxis.y, currStep * this.sinWvAxis.z);
+        entity.move(MoverType.SELF, currStep * this.sinWvAxis.x, currStep * this.sinWvAxis.y, currStep * this.sinWvAxis.z);
     }
 
     

@@ -99,16 +99,17 @@ public class ItemSoulsGuidance extends Item
             EternityModeSoundEvents.ENTITY_SCYTHE_SWING, SoundCategory.PLAYERS, 6.0F, 1.0F);
 */
 
-            EntityGreenShotHoming greenShot = new EntityGreenShotHoming
-            (
-                world,
-                playerEyesFullTick.x + playerLookDir.x, playerEyesFullTick.y + playerLookDir.y, playerEyesFullTick.z + playerLookDir.z,
-                player,
-                200,
-                playerLookDir.x * 0.25D, playerLookDir.y * 0.25D, playerLookDir.z * 0.25D, 1.0D,
-                true, true, -5.0F,
-                0.6D, 0, 0, 69420 
-            );
+        EntityGreenShotHoming greenShot = new EntityGreenShotHoming
+        (
+            world,
+            playerEyesFullTick.x + playerLookDir.x, playerEyesFullTick.y + playerLookDir.y, playerEyesFullTick.z + playerLookDir.z,
+            player,
+            200,
+            playerLookDir.x * 0.25D, playerLookDir.y * 0.25D, playerLookDir.z * 0.25D, 1.0D,
+            true, true, -5.0F,
+            0.6D, 0, 0, 69420 
+        );
+        greenShot.setTexturePath("ebwizardry:textures/entity/force_orb.png");
 
         player.world.spawnEntity(greenShot);
     }

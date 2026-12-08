@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.Blocks;
@@ -30,13 +31,17 @@ import org.sporotofpoorety.eternitymode.util.RotationUtil;
 
 public class EntityProjectileRaytrace extends EntityWithOwner
 {
-    public ResourceLocation texturePath;
+    protected static final DataParameter<String> TEXTURE_PATH = EntityDataManager.<String>createKey(EntityProjectileRaytrace.class, DataSerializers.STRING);
+//Now resource location doesn't have to be rebuilt every frame
+    @SideOnly(Side.CLIENT)
+    public String prevClientTexturePath;
+    @SideOnly(Side.CLIENT)
+    public ResourceLocation clientTexture;
+
 
     public boolean firstBeenShot;
 
-    public double speedX;
-    public double speedY;
-    public double speedZ;
+    public double speedX, speedY, speedZ;
 
     public boolean stopsAtEntity = true;
     public boolean stopsAtBlock = true;
@@ -83,12 +88,7 @@ public class EntityProjectileRaytrace extends EntityWithOwner
 
     protected void entityInit()
     {
-
-    }
-
-    public void setTexturePath(String texturePath) 
-    { 
-        this.texturePath = new ResourceLocation(texturePath);
+        this.dataManager.register(TEXTURE_PATH, "none");
     }
 
     @Override
@@ -149,36 +149,59 @@ public class EntityProjectileRaytrace extends EntityWithOwner
     {
         super.onUpdate();
 
-        
+        Vec3d effectiveMove = new Vec3d(0.0D, 0.0D, 0.0D);
+
         if(!this.world.isRemote)
         {
 //Check for initial speed
             this.initialSpeedCheck();
-//Movement logic
-            this.performBasicMovement();
-            this.performOffsets();
+//Calc movement and offsets, add to total offset
+            Vec3d basicMove = calcBasicMovement();
+            Vec3d displaceMove = planDisplace();
+            this.offsetX += displaceMove.x;
+            this.offsetY += displaceMove.y;
+            this.offsetZ += displaceMove.z;
+                
+//Get calced movement
+            effectiveMove = basicMove.add(displaceMove);
         }
+
+
 //Set and clamp rotation
         RotationUtil.setEntityRotFromMotion(this);
         RotationUtil.clampEntityPrevRot(this);
 
-//Run collision
-        if(!this.world.isRemote) { this.collisionLogic(); }
+
+//Check collision, move (truncated), run collision
+        if(!this.world.isRemote) 
+        { 
+            RayTraceResult collision = this.detectCollisions(effectiveMove); 
+            if(collision != null) { effectiveMove = collision.hitVec; }
+
+            this.posX += effectiveMove.x;
+            this.posY += effectiveMove.y;
+            this.posZ += effectiveMove.z;
+            this.setPosition(this.posX, this.posY, this.posZ);
+
+            this.collideIfShould(collision);
+        }
     }
 
 
-    protected void collisionLogic()
+
+
+    protected RayTraceResult detectCollisions(Vec3d vecEnd)
     {
 //Check start and end movement
-        Vec3d vecStart = new Vec3d(this.lastTickPosX, this.lastTickPosY, this.lastTickPosZ);
-        Vec3d vecEnd = new Vec3d(this.posX, this.posY, this.posZ);
+        Vec3d vecStart = new Vec3d(this.posX, this.posY, this.posZ);
         Vec3d tickMv = this.getTickMv();
 
 //Check for then perform any collision
         RayTraceResult collisionResult = this.detectBlockCollision(vecStart, vecEnd);
-        collisionResult = this.detectEntityCollision(collisionResult, vecStart, vecEnd);
-//Last tests if should collide
-        this.collideIfShould(collisionResult);
+//Block collision truncates movement
+        collisionResult = this.detectEntityCollision(collisionResult, vecStart, collisionResult == null ? vecEnd : collisionResult.hitVec);
+
+        return collisionResult;
     }
 
     
@@ -190,12 +213,6 @@ public class EntityProjectileRaytrace extends EntityWithOwner
 //stopOnLiquid, ignoreBlockWithoutBoundingBox, returnLastUncollidableBlock
             false, true, false);
 
-//If a block is in the way, truncate vecEnd
-            if (blockCollision != null)
-            {
-                vecEnd = new Vec3d(blockCollision.hitVec.x, blockCollision.hitVec.y, blockCollision.hitVec.z);
-            }
-
             return blockCollision;
         }
         else
@@ -206,11 +223,8 @@ public class EntityProjectileRaytrace extends EntityWithOwner
 
     public RayTraceResult detectEntityCollision(RayTraceResult collisionResult, Vec3d vecStart, Vec3d vecEnd)
     {
+//Get mv vec
         Vec3d mvVec = vecEnd.subtract(vecStart);
-        return detectEntityCollision(collisionResult, vecStart, vecEnd, mvVec);
-    }
-    public RayTraceResult detectEntityCollision(RayTraceResult collisionResult, Vec3d vecStart, Vec3d vecEnd, Vec3d mvVec)
-    {
 //Sweep for entities roughly in trajectory
         List<Entity> entitySweep = this.world.getEntitiesWithinAABBExcludingEntity(this, this.getEntityBoundingBox().expand(-mvVec.x, -mvVec.y, -mvVec.z).grow(0.5D));
 //Closest entity and its distance
@@ -279,7 +293,6 @@ public class EntityProjectileRaytrace extends EntityWithOwner
 //Nor being externally handled
             else if (!net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, collisionResult))
             {
-//Proceed collision
                 this.onHit(collisionResult);
             }
         }
@@ -354,31 +367,6 @@ public class EntityProjectileRaytrace extends EntityWithOwner
     }
 
 
-    @Override
-    public void performBasicMovement()
-    {
-        double movedX = this.motionX * this.accelerationTracker, movedY = this.motionY * (this.acceleratesVertically ? this.accelerationTracker : 1.0D), movedZ = this.motionZ * this.accelerationTracker;
-
-//Have to apply motion myself yes
-        this.posX += movedX;
-        this.posY += movedY;
-        this.posZ += movedZ;
-//Update anchor and position
-        if(this.anchorUse) { anchor = anchor.add(movedX, movedY, movedZ); }
-        this.setPosition(this.posX, this.posY, this.posZ);
-
-//Apply acceleration and gravity
-        this.accelerationApply();
-
-        if (!this.hasNoGravity())
-        {
-            this.motionY -= this.gravitySpeed;
-        }
-    }
-
-
-
-
 //This is apparently universal
 //to every vanilla entity, initial rotation
     @SideOnly(Side.CLIENT)
@@ -396,6 +384,39 @@ public class EntityProjectileRaytrace extends EntityWithOwner
             this.prevRotationPitch = this.rotationPitch;
             this.prevRotationYaw = this.rotationYaw;
             this.setLocationAndAngles(this.posX, this.posY, this.posZ, this.rotationYaw, this.rotationPitch);
+        }
+    }
+
+
+
+
+    public void setTexturePath(String path)
+    {
+        this.dataManager.set(TEXTURE_PATH, path);
+    }
+
+
+    public String getTexturePath()
+    {
+        return (String)this.dataManager.get(TEXTURE_PATH);
+    }
+
+
+    @SideOnly(Side.CLIENT)
+    public ResourceLocation getClientTexture()
+    {
+//Also updates texture cache
+        String currTexturePath = this.getTexturePath();
+
+        if(currTexturePath.equals(this.prevClientTexturePath))
+        {
+            return this.clientTexture;
+        }
+        else
+        {
+            this.prevClientTexturePath = currTexturePath;
+            this.clientTexture = new ResourceLocation(currTexturePath);
+            return this.clientTexture;
         }
     }
 

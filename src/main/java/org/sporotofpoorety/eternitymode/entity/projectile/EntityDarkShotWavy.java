@@ -43,26 +43,23 @@ public class EntityDarkShotWavy extends EntityDarkShotLinear
     }
 
 
-
-
     @Override
-    public void onUpdate()
+    public Vec3d planDisplace()
     {
-        super.onUpdate();
-
-		if(!world.isRemote)
-        {
 //Rotate and go in and out, like rotmg staff
-            if(realTicksExisted > 20 && rotMoves && sinMoves)
-            {
-                Vec3d combo = rotAt.getDirAt().scale(sinWv.valAt * sinWv.scale);
+        if(realTicksExisted > 20 && rotMoves && sinMoves)
+        {
+            Vec3d anchor = this.deriveAnchor();
+            Vec3d combo = rotAt.getDirAt().scale(sinWv.valAt * sinWv.scale);
+            Vec3d displace = new Vec3d(anchor.x + combo.x - posX, anchor.y + combo.y - posY, anchor.z + combo.z - posZ);
+        
+            rotAt.rotInc();
+            sinWv.sinInc();
 
-                move(MoverType.SELF, anchor.x + combo.x - this.posX, anchor.y + combo.y - this.posY, anchor.z + combo.z - this.posZ);
-            
-                rotAt.rotInc();
-                sinWv.sinInc();
-            }
+            return displace;
         }
+
+        return Vec3d.ZERO;
     }
 
 

@@ -27,8 +27,6 @@ public class EternityModePacketRegistry
         CHANNEL_INSTANCE.registerMessage(ExplosionVisualPacket.Handler.class, ExplosionVisualPacket.class, packetId++, Side.CLIENT);
 //Laser data
         CHANNEL_INSTANCE.registerMessage(LaserDataPacket.Handler.class, LaserDataPacket.class, packetId++, Side.CLIENT);
-//Projectile texture
-        CHANNEL_INSTANCE.registerMessage(LaserDataPacket.Handler.class, LaserDataPacket.class, packetId++, Side.CLIENT);
     }
 
 }
