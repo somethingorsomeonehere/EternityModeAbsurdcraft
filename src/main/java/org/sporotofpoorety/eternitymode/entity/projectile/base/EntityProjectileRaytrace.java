@@ -32,7 +32,7 @@ import org.sporotofpoorety.eternitymode.util.RotationUtil;
 public class EntityProjectileRaytrace extends EntityWithOwner
 {
     protected static final DataParameter<String> TEXTURE_PATH = EntityDataManager.<String>createKey(EntityProjectileRaytrace.class, DataSerializers.STRING);
-//Now resource location doesn't have to be rebuilt every frame
+//Cache previous texture path to update texture
     @SideOnly(Side.CLIENT)
     public String prevClientTexturePath;
     @SideOnly(Side.CLIENT)
@@ -405,7 +405,7 @@ public class EntityProjectileRaytrace extends EntityWithOwner
     @SideOnly(Side.CLIENT)
     public ResourceLocation getClientTexture()
     {
-//Also updates texture cache
+//Cache previous texture path to update texture
         String currTexturePath = this.getTexturePath();
 
         if(currTexturePath.equals(this.prevClientTexturePath))

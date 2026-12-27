@@ -20,7 +20,7 @@ import org.sporotofpoorety.eternitymode.events.*;
 
 
 @Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.VERSION,
-        guiFactory = "org.sporotofpoorety.eternitymode.config.EternityModeFactoryGui", dependencies = "required-after:mixinbooter@[10.1,);required-after:ebwizardry;required-after:cleanroom@[0.3.27-alpha,);required-after:potioncore")
+        guiFactory = "org.sporotofpoorety.eternitymode.config.EternityModeFactoryGui", dependencies = "required-after:mixinbooter@[10.1,);required-after:ebwizardry;required-after:potioncore;required-after:deeperdepths;required-after:atlaslib")
 public class EternityModeAbsurdcraft 
 {
 
@@ -51,6 +51,8 @@ public class EternityModeAbsurdcraft
         MinecraftForge.EVENT_BUS.register(new EternityModeEntityEvents());
         MinecraftForge.EVENT_BUS.register(new EternityModePlayerEvents());
         MinecraftForge.EVENT_BUS.register(new EternityModeAfterimageEvents());
+        EternityModeBehaviorRegistry.registerBehaviors();
+        EternityModeBehaviorDataRegistry.registerBehaviorDatas();
     }
 
 
